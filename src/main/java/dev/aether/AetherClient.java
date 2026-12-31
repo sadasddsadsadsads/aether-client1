@@ -5,7 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
@@ -23,7 +23,7 @@ public class AetherClient implements ClientModInitializer {
     public void onInitializeClient() {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
             "key.aether.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT,
-            "category.aether.general"));
+            KeyBinding.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
@@ -35,11 +35,11 @@ public class AetherClient implements ClientModInitializer {
                 if (module.isEnabled()) module.tick(client);
         });
 
-        WorldRenderEvents.LAST.register(context -> {
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.world == null) return;
-            Draw draw = new Draw(context.matrixStack(), context.consumers(),
-                context.camera(), context.tickCounter().getTickDelta(false));
+            Draw draw = new Draw(context.matrices(), context.consumers(),
+                client.gameRenderer.getCamera(), client.getRenderTickCounter().getTickProgress(false));
             for (Module module : Modules.ALL)
                 if (module.isEnabled()) module.render(client, draw);
         });

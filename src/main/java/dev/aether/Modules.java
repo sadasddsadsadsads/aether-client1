@@ -138,7 +138,7 @@ public class Modules {
                 if (p == mc.player) continue;
                 Vec3d pos = p.getLerpedPos(d.delta);
                 if (tracers) d.line(d.eye, pos.add(0, 1, 0), 0xFFFF4444);
-                else d.box(p.getBoundingBox().offset(pos.subtract(p.getPos())), 0xFFFF4444);
+                else d.box(p.getBoundingBox().offset(pos.subtract(p.getEntityPos())), 0xFFFF4444);
             }
         }
     }
@@ -211,7 +211,7 @@ public class Modules {
         @Override public List<String> hud(MinecraftClient mc) {
             List<String> out = new ArrayList<>(List.of("Staff online:"));
             for (PlayerListEntry e : mc.getNetworkHandler().getPlayerList()) {
-                String name = e.getProfile().getName();
+                String name = e.getProfile().name();
                 Text shown = e.getDisplayName() != null ? e.getDisplayName()
                     : Team.decorateName(e.getScoreboardTeam(), Text.literal(name));
                 if (names.contains(name.toLowerCase(Locale.ROOT)) || shown.getString().toLowerCase(Locale.ROOT)
@@ -228,9 +228,9 @@ public class Modules {
             var net = mc.getNetworkHandler();
             Set<String> out = new TreeSet<>();
             for (PlayerListEntry e : net.getPlayerList())
-                if (!net.getListedPlayerListEntries().contains(e)) out.add("  " + e.getProfile().getName() + " (unlisted)");
+                if (!net.getListedPlayerListEntries().contains(e)) out.add("  " + e.getProfile().name() + " (unlisted)");
             for (PlayerEntity p : mc.world.getPlayers())
-                if (net.getPlayerListEntry(p.getUuid()) == null) out.add("  " + p.getGameProfile().getName() + " (not in tab)");
+                if (net.getPlayerListEntry(p.getUuid()) == null) out.add("  " + p.getGameProfile().name() + " (not in tab)");
             List<String> lines = new ArrayList<>(List.of("Possibly vanished:"));
             lines.addAll(out);
             return lines;

@@ -1,13 +1,14 @@
 package dev.aether;
 
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexRendering;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShapes;
 
 public final class Draw {
     final MatrixStack matrices;
@@ -20,18 +21,15 @@ public final class Draw {
         this.matrices = matrices;
         this.consumers = consumers;
         this.camera = camera;
-        this.eye = camera.getPos();
+        this.eye = camera.getCameraPos();
         this.delta = delta;
     }
 
     public void box(Box box, int color) {
-        float red = ((color >> 16) & 0xFF) / 255f;
-        float green = ((color >> 8) & 0xFF) / 255f;
-        float blue = (color & 0xFF) / 255f;
-        float alpha = ((color >>> 24) & 0xFF) / 255f;
         Box relative = box.offset(-eye.x, -eye.y, -eye.z);
-        VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
-        VertexRendering.drawBox(matrices, lines, relative, red, green, blue, alpha);
+        VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
+        VertexRendering.drawOutline(matrices, lines, VoxelShapes.cuboid(relative),
+            0, 0, 0, color, 1.0f);
     }
 
     public void line(Vec3d start, Vec3d end, int color) {
@@ -41,7 +39,7 @@ public final class Draw {
         float green = ((color >> 8) & 0xFF) / 255f;
         float blue = (color & 0xFF) / 255f;
         float alpha = ((color >>> 24) & 0xFF) / 255f;
-        VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
         MatrixStack.Entry entry = matrices.peek();
         lines.vertex(entry, (float) from.x, (float) from.y, (float) from.z)
             .color(red, green, blue, alpha)
