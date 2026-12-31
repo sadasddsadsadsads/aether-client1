@@ -26,10 +26,11 @@ public class AetherClient implements ClientModInitializer {
             "category.aether.general"));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player == null || client.world == null) return;
             while (openMenuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new ModuleScreen());
+                else if (client.currentScreen instanceof ModuleScreen) client.setScreen(null);
             }
+            if (client.player == null || client.world == null) return;
             for (Module module : Modules.ALL)
                 if (module.isEnabled()) module.tick(client);
         });
