@@ -1,0 +1,75 @@
+package dev.aether;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Text;
+
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+
+public class AetherClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null || client.world == null) return;
+            for (Module module : Modules.ALL)
+                if (module.isEnabled()) module.tick(client);
+        });
+
+        WorldRenderEvents.LAST.register(context -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player == null || client.world == null) return;
+            Draw draw = new Draw(context.matrixStack(), context.consumers(),
+                context.camera(), context.tickCounter().getTickDelta(false));
+            for (Module module : Modules.ALL)
+                if (module.isEnabled()) module.render(client, draw);
+        });
+
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player == null || client.world == null) return;
+            int y = 8;
+            for (Module module : Modules.ALL) {
+                if (!module.isEnabled()) continue;
+                for (String line : module.hud(client)) {
+                    drawContext.drawTextWithShadow(client.textRenderer, line, 8, y, 0xFFFFFFFF);
+                    y += 10;
+                }
+            }
+        });
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+            dispatcher.register(literal("aether")
+                .then(literal("list").executes(context -> {
+                    for (Module module : Modules.ALL) {
+                        context.getSource().sendFeedback(Text.literal(
+                            module.getName() + " [" + module.getCategory().name().toLowerCase()
+                                + "] " + (module.isEnabled() ? "ON" : "OFF")));
+                    }
+                    return Modules.ALL.size();
+                }))
+                .then(literal("toggle")
+                    .then(argument("module", StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            for (Module module : Modules.ALL) builder.suggest(module.getName());
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> {
+                            String name = StringArgumentType.getString(context, "module");
+                            for (Module module : Modules.ALL) {
+                                if (!module.getName().equalsIgnoreCase(name)) continue;
+                                module.toggle(MinecraftClient.getInstance());
+                                context.getSource().sendFeedback(Text.literal(module.getName() + " "
+                                    + (module.isEnabled() ? "enabled" : "disabled")));
+                                return 1;
+                            }
+                            context.getSource().sendError(Text.literal("Unknown module: " + name));
+                            return 0;
+                        })))));
+    }
+}
