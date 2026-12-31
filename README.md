@@ -10,9 +10,9 @@ Requires JDK 21. Run:
 ./gradlew build
 ```
 
-The distributable mod is `build/libs/aether-client-1.0.2.jar`. Do not use the
+The distributable mod is `build/libs/aether-client-1.0.3.jar`. Do not use the
 `-dev.jar`; the plain JAR is remapped for installation in a Fabric profile.
-GitHub Actions builds and publishes that JAR as the `aether-client-1.0.2`
+GitHub Actions builds and publishes that JAR as the `aether-client-1.0.3`
 workflow artifact.
 
 ## Use

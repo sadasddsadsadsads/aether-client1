@@ -27,8 +27,8 @@ public class AetherClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new ModuleScreen());
-                else if (client.currentScreen instanceof ModuleScreen) client.setScreen(null);
+                if (client.currentScreen instanceof ModuleScreen) client.setScreen(null);
+                else client.setScreen(new ModuleScreen());
             }
             if (client.player == null || client.world == null) return;
             for (Module module : Modules.ALL)
